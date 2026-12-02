@@ -1,0 +1,11 @@
+source_term,target_term,case_sensitive,notes
+New Game,新游戏,false,Main menu button
+Continue,继续游戏,false,Main menu button
+Settings,设置,false,Main menu / pause menu
+HP,生命值,true,Combat HUD stat
+MP,魔法值,true,Combat HUD stat
+EXP,经验值,true,Character progression
+Inventory,背包,false,Player item screen
+Quest,任务,false,Journal / mission log
+Save,保存,false,System action
+Load,读取,false,System action

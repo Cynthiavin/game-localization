@@ -1,37 +1,18 @@
 # game-localization
 
-一套标准化的游戏本地化（汉化 / i18n / L10n）AI Agent Skill 套件，支持主流游戏引擎与常见文本格式的全流程自动化处理：目录扫描、结构化提取、术语表与翻译、占位符/富文本/编码质检，以及非破坏性补丁生成。
+一套标准化的游戏本地化（汉化 / 韩化 / i18n / L10n）AI Agent Skill 套件，专门解决**游戏未内置目标语言**（例如英文/日文游戏无中文或韩文）的本地化难题。
 
-## 目录结构
+## 三种无内置语言落地方案
 
-```text
-game-localization-skill/
-├── README.md
-├── LICENSE
-├── .gitignore
-├── skills/
-│   └── game-localization/
-│       ├── SKILL.md
-│       ├── scripts/
-│       │   ├── scan_game.py       # 引擎识别、语言文件发现与编码探测
-│       │   ├── extract_text.py    # 统一提取为中间 JSON Bundle
-│       │   ├── qa_check.py        # 占位符、标签、术语表、长度与编码质检
-│       │   └── apply_patch.py     # 安全写回（Patch 补丁模式 / 备份覆写模式）
-│       ├── references/
-│       │   ├── engine-adapters.md # Unity / Unreal / Godot / RPG Maker / Ren'Py 适配指南
-│       │   ├── text-formats.md    # JSON / YAML / CSV / XML / INI / PO / RPY 规范
-│       │   └── qa-and-glossary.md # 质检规则、术语表与 CJK 字体/编码适配
-│       └── assets/
-│           └── glossary-template.csv
-└── tests/
-    └── test_game_localization.py
-```
+1. **源语言覆写补丁（`--mode patch`）**：保持原语言文件名与槽位（如 `en.json`、`www/data/*.json`），在独立补丁目录输出译文，不修改游戏源代码。
+2. **原生新增语言槽**：为支持多语言扩展的引擎（如 Ren'Py `game/tl/<lang>/`、Godot `.csv`/`.po`）新增全新语言列或目录，并配置默认字体。
+3. **运行时文本拦截（`--mode xunity`）**：针对无散装文本的编译型 Unity 游戏，导出 `XUnity.AutoTranslator` 格式的 `Translation.txt`（`原文=译文`），配合 BepInEx 运行时注入。
 
 ## 支持范围
 
 - **游戏引擎**: Unity, Unreal Engine, Godot, RPG Maker (MV / MZ / VX Ace), Ren'Py
-- **文件格式**: `.json`, `.yaml` / `.yml`, `.csv` / `.tsv`, `.xml`, `.ini` / `.cfg`, `.po` / `.pot`, `.rpy`
-- **运行依赖**: 仅需 Python 3.9+ 标准库（零第三方强制依赖；若安装 `PyYAML` 会自动启用完整 YAML 解析）
+- **文件格式**: `.json`, `.yaml` / `.yml`, `.csv` / `.tsv`, `.xml`, `.ini` / `.cfg`, `.po` / `.pot`, `.rpy`, `XUnity.AutoTranslator` (`Translation.txt`)
+- **运行依赖**: 仅需 Python 3.9+ 标准库
 
 ## 快速开始
 
@@ -47,9 +28,13 @@ python3 skills/game-localization/scripts/qa_check.py l10n_bundle.json \
   --glossary skills/game-localization/assets/glossary-template.csv \
   --strict --out qa_report.json
 
-# 4. 生成独立补丁包（不破坏原游戏文件）
+# 4a. 生成独立补丁包（不破坏原游戏文件）
 python3 skills/game-localization/scripts/apply_patch.py l10n_bundle.json \
   --source-root /path/to/game --mode patch --out-dir ./l10n_patch
+
+# 4b. 或导出 Unity 运行时拦截文件 (XUnity.AutoTranslator)
+python3 skills/game-localization/scripts/apply_patch.py l10n_bundle.json \
+  --mode xunity --out-dir ./BepInEx/Translation/zh/Text
 ```
 
 ## 运行测试
@@ -57,10 +42,6 @@ python3 skills/game-localization/scripts/apply_patch.py l10n_bundle.json \
 ```bash
 python3 -m unittest discover -s tests -v
 ```
-
-## 安装到兼容 Agent
-
-将 `skills/game-localization/` 复制到你的 Agent 技能目录，或上传至 GitHub 后通过技能管理工具导入。
 
 ## License
 

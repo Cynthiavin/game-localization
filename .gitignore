@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.bak
+.DS_Store
+scan_report.json
+l10n_bundle.json
+qa_report.json
+l10n_patch/
